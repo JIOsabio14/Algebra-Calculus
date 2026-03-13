@@ -1,0 +1,571 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary);min-height:100vh}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10}
+.logo{font-size:17px;font-weight:500;flex:1}
+.logo span{color:var(--color-text-info)}
+.pill{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:4px 10px;font-size:12px;font-family:var(--font-mono);display:flex;align-items:center;gap:4px}
+.pill .v{color:var(--color-text-warning);font-weight:500}
+.pill.s .v{color:var(--color-text-danger)}
+.sbody{flex:1;overflow-y:auto;padding-bottom:24px}
+.hero{margin:12px;background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-lg);padding:14px}
+.hero h2{font-size:16px;font-weight:500;margin-bottom:4px;color:var(--color-text-info)}
+.hero p{font-size:13px;color:var(--color-text-info);line-height:1.5}
+.xp-bar{height:5px;background:var(--color-background-secondary);border-radius:3px;margin-top:10px;overflow:hidden}
+.xp-fill{height:100%;background:var(--color-text-info);border-radius:3px;transition:width .4s}
+.xp-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-info);margin-bottom:4px;font-family:var(--font-mono)}
+.sec-lbl{margin:16px 14px 8px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--color-text-tertiary)}
+.tlist{padding:0 12px;display:flex;flex-direction:column;gap:6px}
+.trow{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-left:3px solid var(--tc,var(--color-border-tertiary));border-radius:var(--border-radius-lg);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .1s}
+.trow:active{background:var(--color-background-secondary)}
+.ticon{font-size:20px;width:32px;text-align:center;flex-shrink:0}
+.tinfo{flex:1;min-width:0}
+.tname{font-size:14px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmeta{font-size:11px;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px}
+.badge{font-size:9px;font-weight:500;padding:1px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.b-crit{background:var(--color-background-danger);color:var(--color-text-danger);border:0.5px solid var(--color-border-danger)}
+.b-imp{background:var(--color-background-warning);color:var(--color-text-warning);border:0.5px solid var(--color-border-warning)}
+.b-calc{background:var(--color-background-info);color:var(--color-text-info);border:0.5px solid var(--color-border-info)}
+.tright{flex-shrink:0;text-align:right}
+.tprog{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)}
+.tbar{width:40px;height:3px;background:var(--color-background-secondary);border-radius:2px;margin-top:4px;overflow:hidden}
+.tfill{height:100%;border-radius:2px;transition:width .3s}
+.refbtn{margin:10px 12px 0;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.refbtn:active{background:var(--color-background-secondary)}
+.refbtn .rt{flex:1}.refbtn .rt b{font-size:14px;font-weight:500;display:block}.refbtn .rt small{font-size:12px;color:var(--color-text-secondary)}
+.gtopbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 14px;flex-shrink:0;position:sticky;top:0;z-index:10}
+.gtr1{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.backbtn{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:13px;font-weight:500;color:var(--color-text-secondary);cursor:pointer}
+.backbtn:active{background:var(--color-border-tertiary)}
+.gtitle{flex:1;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qpbar{height:3px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden}
+.qpfill{height:100%;background:var(--color-text-info);border-radius:2px;transition:width .3s}
+.gscroll{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;padding-bottom:32px}
+.cstrip{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-left:3px solid var(--color-text-info);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:10px 12px;font-size:12px;color:var(--color-text-info);line-height:1.5}
+.cstrip strong{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;font-weight:500}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.card-hdr{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:8px 12px;font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);letter-spacing:.5px}
+.fmla{padding:16px 12px;font-family:var(--font-mono);font-size:20px;font-weight:500;color:var(--color-text-info);text-align:center;line-height:1.6}
+.qcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.qlbl{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);letter-spacing:.5px;margin-bottom:8px}
+.qtext{font-size:15px;font-weight:500;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.choice{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:border-color .1s;text-align:left;width:100%;font-family:var(--font-sans)}
+.choice:active:not(:disabled){background:var(--color-background-tertiary)}
+.cl{width:22px;height:22px;border-radius:6px;background:var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin-top:1px;font-family:var(--font-mono)}
+.ct{flex:1;font-size:13px;font-family:var(--font-mono);line-height:1.4;color:var(--color-text-primary)}
+.choice.correct{border-color:var(--color-border-success);background:var(--color-background-success)}
+.choice.correct .cl{background:var(--color-text-success);color:#fff}
+.choice.wrong{border-color:var(--color-border-danger);background:var(--color-background-danger)}
+.choice.wrong .cl{background:var(--color-text-danger);color:#fff}
+.choice:disabled{cursor:default}
+textarea.warea{width:100%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary);font-family:var(--font-mono);font-size:15px;padding:12px;outline:none;resize:none;margin-top:12px;transition:border-color .2s}
+textarea.warea:focus{border-color:var(--color-text-info)}
+.checkbtn{width:100%;margin-top:8px;background:var(--color-text-info);border:none;border-radius:var(--border-radius-md);padding:12px;font-family:var(--font-sans);font-size:14px;font-weight:500;color:#fff;cursor:pointer}
+.checkbtn:active{opacity:.8}
+.fb{border-radius:var(--border-radius-md);padding:12px 14px;font-size:13px;line-height:1.6;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--color-background-success);border:0.5px solid var(--color-border-success)}
+.fb.no{background:var(--color-background-danger);border:0.5px solid var(--color-border-danger)}
+.fb .fbt{font-weight:500;font-size:14px;margin-bottom:4px}
+.fb.ok .fbt{color:var(--color-text-success)}
+.fb.no .fbt{color:var(--color-text-danger)}
+.nxtbtn{width:100%;background:var(--color-text-info);border:none;border-radius:var(--border-radius-md);padding:13px;font-family:var(--font-sans);font-size:15px;font-weight:500;color:#fff;cursor:pointer;display:none}
+.nxtbtn.show{display:block}
+.nxtbtn:active{opacity:.8}
+.stcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;display:none}
+.stcard.show{display:block}
+.sthdr{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:8px 12px;font-size:12px;font-weight:500}
+.step{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:10px}
+.step:last-child{border-bottom:none}
+.sn{width:20px;height:20px;border-radius:5px;background:var(--color-text-info);color:#fff;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-family:var(--font-mono)}
+.sc{flex:1;font-size:13px;line-height:1.6}
+.sc strong{display:block;font-size:10px;color:var(--color-text-info);letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px;font-weight:500;font-family:var(--font-mono)}
+.sm{font-family:var(--font-mono);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:5px 8px;margin-top:4px;font-size:13px;color:var(--color-text-warning);display:inline-block}
+.hcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.hhdr{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500}
+.hhdr small{font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono);font-weight:400}
+.hrow{border-bottom:0.5px solid var(--color-border-tertiary);padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary);transition:background .1s}
+.hrow:last-child{border-bottom:none}
+.hrow:active:not(.hdis){background:var(--color-background-secondary)}
+.hrow.hdis{opacity:.35;cursor:default}
+.hrow.hused{color:var(--color-text-primary);cursor:default}
+.hn{width:20px;height:20px;border-radius:5px;background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);color:var(--color-text-warning);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);flex-shrink:0}
+.hrow.hused .hn{background:var(--color-text-warning);color:#fff;border-color:var(--color-text-warning)}
+.aichip{background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--color-text-success);font-weight:500}
+.reftopbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;position:sticky;top:0;z-index:10}
+.reftabs{display:flex;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin:0 12px 10px;overflow:hidden;flex-shrink:0}
+.reftab{flex:1;padding:8px 4px;font-size:11px;font-weight:500;text-align:center;cursor:pointer;color:var(--color-text-secondary);background:none;border:none;border-right:0.5px solid var(--color-border-tertiary);transition:all .15s}
+.reftab:last-child{border-right:none}
+.reftab.active{background:var(--color-background-primary);color:var(--color-text-primary)}
+.refbody{flex:1;overflow-y:auto;padding:0 12px 24px}
+.rsec{margin-bottom:14px}
+.rsec-t{font-size:12px;font-weight:500;margin-bottom:8px;padding-top:4px;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px}
+.rsec-t::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--color-text-info);flex-shrink:0}
+.fblk{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:6px}
+.fbn{background:var(--color-background-secondary);padding:6px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-family:var(--font-mono)}
+.fbf{padding:12px;font-family:var(--font-mono);font-size:15px;color:var(--color-text-info);text-align:center;line-height:1.6;font-weight:500}
+.fbnote{padding:0 12px 10px;font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.comp{background:var(--color-background-tertiary);flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.compcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:28px 20px;text-align:center;max-width:320px;width:100%}
+.compemoji{font-size:48px;margin-bottom:14px;display:block}
+.comptitle{font-size:22px;font-weight:500;margin-bottom:6px}
+.compsub{font-size:13px;color:var(--color-text-secondary);margin-bottom:18px;line-height:1.5}
+.compstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+.cstat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 6px;text-align:center}
+.csv{font-family:var(--font-mono);font-size:20px;font-weight:500}
+.csl{font-size:10px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.donebtn{width:100%;background:var(--color-text-info);border:none;border-radius:var(--border-radius-md);padding:13px;font-family:var(--font-sans);font-size:15px;font-weight:500;color:#fff;cursor:pointer}
+</style>
+
+<div class="screen active" id="dashboard">
+  <div class="topbar">
+    <div class="logo">Calc<span>Quest</span></div>
+    <div class="pill lv">Lv <span class="v" id="dLv">1</span></div>
+    <div class="pill s">streak <span class="v" id="dStr">0</span></div>
+    <div class="pill">xp <span class="v" id="dXP">0</span></div>
+  </div>
+  <div class="sbody">
+    <div class="hero">
+      <h2>Hey, Engineer!</h2>
+      <p>Practice algebra &amp; calculus step by step. Start with <b>Critical</b> topics — they're your Calc 1 foundation.</p>
+      <div class="xp-lbl"><span>Level <span id="dLv2">1</span></span><span id="dXPtxt">0 / 100 xp</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpF" style="width:0%"></div></div>
+    </div>
+    <div class="refbtn" onclick="showS('refscreen');renderRef()">
+      <div style="font-size:22px">📐</div>
+      <div class="rt"><b>Formula Reference Sheet</b><small>All rules, theorems &amp; formulas</small></div>
+      <div style="color:var(--color-text-tertiary);font-size:16px">›</div>
+    </div>
+    <div class="sec-lbl">Critical — fix first</div>
+    <div class="tlist" id="tCrit"></div>
+    <div class="sec-lbl">Calculus prerequisites</div>
+    <div class="tlist" id="tImp"></div>
+    <div class="sec-lbl">Calculus 1 core</div>
+    <div class="tlist" id="tCalc"></div>
+  </div>
+</div>
+
+<div class="screen" id="gamescreen">
+  <div class="gtopbar">
+    <div class="gtr1">
+      <button class="backbtn" onclick="goHome()">← Back</button>
+      <div class="gtitle" id="gTit">—</div>
+      <div style="font-size:12px;font-family:var(--font-mono);color:var(--color-text-warning)">+<span id="gXP">10</span>xp</div>
+    </div>
+    <div class="qpbar"><div class="qpfill" id="gPF" style="width:0%"></div></div>
+  </div>
+  <div class="gscroll" id="gScroll">
+    <div class="cstrip" id="gCon"></div>
+    <div id="fmlaArea"></div>
+    <div class="qcard">
+      <div class="qlbl">Question <span id="gQN">1</span> of <span id="gQT">1</span></div>
+      <div class="qtext" id="gQTxt">—</div>
+      <div id="ansArea"></div>
+    </div>
+    <div class="fb" id="fb"><div class="fbt" id="fbT"></div><div id="fbB"></div></div>
+    <button class="nxtbtn" id="nxtBtn" onclick="nextQ()">Next →</button>
+    <div class="stcard" id="stCard"><div class="sthdr">Step-by-step solution</div><div id="stBody"></div></div>
+    <div class="hcard">
+      <div class="hhdr"><span>Hints</span><small>-5xp each</small></div>
+      <div id="hBody"></div>
+    </div>
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-success);border-radius:var(--border-radius-lg);overflow:hidden">
+      <div style="background:var(--color-background-success);border-bottom:0.5px solid var(--color-border-success);padding:8px 12px;display:flex;align-items:center;gap:8px">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--color-text-success);flex-shrink:0"></div>
+        <span style="font-size:12px;font-weight:500;flex:1;color:var(--color-text-success)">AI Tutor</span>
+        <span class="aichip">free</span>
+      </div>
+      <div style="padding:10px 12px">
+        <button onclick="askAI()" id="aiBtn" style="width:100%;background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:var(--border-radius-md);padding:10px;color:var(--color-text-success);font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:8px">Get a free AI hint</button>
+        <div id="aiResp" style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;line-height:1.7;display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="refscreen">
+  <div class="reftopbar">
+    <button class="backbtn" onclick="showS('dashboard')">← Back</button>
+    <div style="font-size:16px;font-weight:500;flex:1">Formula sheet</div>
+  </div>
+  <div class="reftabs" id="refTabs">
+    <button class="reftab active" onclick="switchRef(0)">Algebra</button>
+    <button class="reftab" onclick="switchRef(1)">Limits</button>
+    <button class="reftab" onclick="switchRef(2)">Derivatives</button>
+    <button class="reftab" onclick="switchRef(3)">Integrals</button>
+    <button class="reftab" onclick="switchRef(4)">Theorems</button>
+  </div>
+  <div class="refbody" id="refBody"></div>
+</div>
+
+<div class="screen" id="completion">
+  <div class="comp">
+    <div class="compcard">
+      <span class="compemoji" id="compE">🏆</span>
+      <div class="comptitle" id="compTit">Done!</div>
+      <div class="compsub" id="compSub">—</div>
+      <div class="compstats">
+        <div class="cstat"><div class="csv" id="cs1">0</div><div class="csl">correct</div></div>
+        <div class="cstat"><div class="csv" style="color:var(--color-text-warning)" id="cs2">+0</div><div class="csl">xp</div></div>
+        <div class="cstat"><div class="csv" style="color:var(--color-text-success)" id="cs3">0%</div><div class="csl">accuracy</div></div>
+      </div>
+      <button class="donebtn" onclick="goHome()">Back to topics</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FORMULAS=[
+  [{section:'Exponent laws',items:[
+    {name:'Product rule',f:'xᵃ · xᵇ = xᵃ⁺ᵇ',note:'Same base multiplied → add exponents'},
+    {name:'Quotient rule',f:'xᵃ / xᵇ = xᵃ⁻ᵇ',note:'Same base divided → subtract exponents'},
+    {name:'Power rule',f:'(xᵃ)ᵇ = xᵃ·ᵇ',note:'Power of a power → multiply exponents'},
+    {name:'Negative exponent',f:'x⁻ⁿ = 1/xⁿ',note:'Negative exponent → flip to denominator'},
+    {name:'Zero exponent',f:'x⁰ = 1',note:'Anything (except 0) to the zero = 1'},
+    {name:'Fractional exponent',f:'x^(m/n) = ⁿ√(xᵐ)',note:'Numerator = power, denominator = root'},
+  ]},{section:'Factoring patterns',items:[
+    {name:'Difference of squares',f:'a² - b² = (a+b)(a-b)',note:'Both terms must be perfect squares'},
+    {name:'Perfect square (+)',f:'a² + 2ab + b² = (a+b)²',note:'Middle term = 2×a×b'},
+    {name:'Perfect square (−)',f:'a² - 2ab + b² = (a-b)²',note:'Middle term = −2×a×b'},
+    {name:'Sum of cubes',f:'a³+b³ = (a+b)(a²−ab+b²)',note:''},
+    {name:'Difference of cubes',f:'a³−b³ = (a−b)(a²+ab+b²)',note:''},
+  ]},{section:'Quadratic formula',items:[
+    {name:'Quadratic formula',f:'x = (−b ± √(b²−4ac)) / 2a',note:'Solves ax² + bx + c = 0'},
+    {name:'Discriminant',f:'Δ = b² − 4ac',note:'Δ>0: 2 roots | Δ=0: 1 root | Δ<0: no real roots'},
+  ]},{section:'Logarithm laws',items:[
+    {name:'Product',f:'log(xy) = log x + log y',note:''},
+    {name:'Quotient',f:'log(x/y) = log x − log y',note:''},
+    {name:'Power',f:'log(xⁿ) = n·log x',note:''},
+    {name:'Change of base',f:'logₐ(x) = ln(x)/ln(a)',note:''},
+    {name:'Natural log inverse',f:'e^(ln x) = x  and  ln(eˣ) = x',note:''},
+  ]}],
+  [{section:'Limit basics',items:[
+    {name:'Direct substitution',f:'lim(x→a) f(x) = f(a)',note:'Works when f is continuous at a'},
+    {name:'Indeterminate form',f:'If f(a) = 0/0 → factor & cancel',note:'Most common technique in Calc 1'},
+    {name:'Limit at infinity',f:'lim(x→∞) 1/xⁿ = 0  (n>0)',note:''},
+  ]},{section:'Key trig limits',items:[
+    {name:'Sine limit',f:'lim(x→0) sin(x)/x = 1',note:'Appears constantly in calculus'},
+    {name:'Cosine limit',f:'lim(x→0) (1−cos x)/x = 0',note:''},
+  ]},{section:'Squeeze theorem',items:[
+    {name:'Squeeze theorem',f:'If g≤f≤h and lim g = lim h = L\nthen lim f = L',note:'Used when direct methods fail'},
+  ]},{section:'Continuity',items:[
+    {name:'Continuity at a point',f:'lim(x→a) f(x) = f(a)',note:'Left limit = Right limit = f(a)'},
+  ]}],
+  [{section:'Definition',items:[
+    {name:'Derivative definition',f:"f'(x) = lim(h→0) [f(x+h)−f(x)] / h",note:'The derivative IS a limit'},
+    {name:'Difference quotient',f:'[f(x+h) − f(x)] / h',note:'Average rate of change'},
+  ]},{section:'Basic rules',items:[
+    {name:'Power rule',f:"d/dx [xⁿ] = nxⁿ⁻¹",note:'Bring exponent down, reduce by 1'},
+    {name:'Constant rule',f:"d/dx [c] = 0",note:'Derivative of any constant = 0'},
+    {name:'Constant multiple',f:"d/dx [c·f(x)] = c·f'(x)",note:'Constants multiply through'},
+    {name:'Sum / difference',f:"d/dx [f±g] = f'±g'",note:'Differentiate term by term'},
+  ]},{section:'Product & quotient',items:[
+    {name:'Product rule',f:"d/dx[fg] = f'g + fg'",note:'"first d-second + second d-first"'},
+    {name:'Quotient rule',f:"d/dx[f/g] = (f'g − fg') / g²",note:'"lo d-hi minus hi d-lo over lo squared"'},
+  ]},{section:'Chain rule',items:[
+    {name:'Chain rule',f:"d/dx[f(g(x))] = f'(g(x))·g'(x)",note:'Derivative of outside × derivative of inside'},
+  ]},{section:'Trig derivatives',items:[
+    {name:'sin',f:"d/dx[sin x] = cos x",note:''},
+    {name:'cos',f:"d/dx[cos x] = −sin x",note:'Note the NEGATIVE'},
+    {name:'tan',f:"d/dx[tan x] = sec²x",note:''},
+    {name:'sec',f:"d/dx[sec x] = sec x tan x",note:''},
+  ]},{section:'Exp & log derivatives',items:[
+    {name:'eˣ',f:"d/dx[eˣ] = eˣ",note:'eˣ is its own derivative!'},
+    {name:'ln(x)',f:"d/dx[ln x] = 1/x",note:''},
+    {name:'aˣ',f:"d/dx[aˣ] = aˣ·ln(a)",note:''},
+  ]}],
+  [{section:'Basic rules',items:[
+    {name:'Power rule',f:'∫ xⁿ dx = xⁿ⁺¹/(n+1) + C  (n≠−1)',note:'Reverse of derivative power rule'},
+    {name:'Constant',f:'∫ k dx = kx + C',note:''},
+    {name:'Sum / difference',f:'∫ (f±g) dx = ∫f dx ± ∫g dx',note:''},
+  ]},{section:'Common integrals',items:[
+    {name:'1/x',f:'∫ 1/x dx = ln|x| + C',note:'Absolute value bars required'},
+    {name:'eˣ',f:'∫ eˣ dx = eˣ + C',note:''},
+    {name:'sin(x)',f:'∫ sin x dx = −cos x + C',note:'Note the NEGATIVE'},
+    {name:'cos(x)',f:'∫ cos x dx = sin x + C',note:''},
+    {name:'sec²(x)',f:'∫ sec²x dx = tan x + C',note:''},
+  ]},{section:'Fundamental theorem',items:[
+    {name:'FTC Part 1',f:"d/dx [∫ₐˣ f(t) dt] = f(x)",note:'Differentiation and integration are inverses'},
+    {name:'FTC Part 2',f:'∫ₐᵇ f(x)dx = F(b)−F(a)',note:'F is any antiderivative of f'},
+  ]}],
+  [{section:'Mean value theorem',items:[
+    {name:'MVT',f:"f'(c) = [f(b)−f(a)] / (b−a)",note:'There exists c in (a,b) where the instantaneous rate = average rate'},
+  ]},{section:'Extreme value theorem',items:[
+    {name:'EVT',f:'If f is continuous on [a,b]\nthen f has absolute max & min',note:'Check endpoints AND critical points'},
+  ]},{section:'Derivative tests',items:[
+    {name:'1st derivative test',f:"f'(x)>0 → increasing\nf'(x)<0 → decreasing",note:"Sign change at critical point = local max or min"},
+    {name:'2nd derivative test',f:"f''(c)<0 → local MAX\nf''(c)>0 → local MIN",note:"f''(c)=0 → inconclusive"},
+    {name:'Concavity',f:"f''(x)>0 → concave UP\nf''(x)<0 → concave DOWN",note:'Inflection point: where concavity changes'},
+  ]},{section:"L'Hôpital's rule",items:[
+    {name:"L'Hôpital's rule",f:"If lim f/g = 0/0 or ∞/∞:\nlim f/g = lim f'/g'",note:'Differentiate numerator and denominator separately'},
+  ]},{section:"Rolle's theorem",items:[
+    {name:"Rolle's theorem",f:"If f(a)=f(b) → ∃c: f'(c)=0",note:'Special case of MVT'},
+  ]}]
+];
+
+const TOPICS=[
+  {id:'dist',name:'Distributive property',icon:'✖️',pr:'critical',tc:'var(--color-text-danger)',xp:10,cl:'Used every time you expand before differentiating.',qs:[
+    {type:'mc',text:'Expand using the distributive property',math:'3(x + 5)',ch:['3x + 5','3x + 15','3x + 8','x + 15'],ans:1,hints:['Rule: a(b+c) = ab + ac','Multiply 3 by EACH term inside','3×x = 3x  and  3×5 = 15'],wf:{0:'You multiplied 3×x but forgot 3×5.',2:'That\'s 3+5=8, not 3×5. Distribution means multiply.',3:'3×5 = 15, not just 5.'},steps:[{t:'Rule',b:'',m:'a(b+c) = ab + ac'},{t:'Multiply first term',b:'',m:'3 × x = 3x'},{t:'Multiply second term',b:'',m:'3 × 5 = 15'},{t:'Answer',b:'',m:'3x + 15 ✓'}]},
+    {type:'mc',text:'Distribute — watch the negative sign',math:'-2(4x - 3)',ch:['-8x - 6','-8x + 6','8x - 6','-6x - 6'],ans:1,hints:['Distribute -2 to EACH term','Neg × Neg = Positive!','-2 × -3 = +6'],wf:{0:'-2×(-3) = +6, not -6. Negative × negative = POSITIVE.',2:'-2 × 4x = -8x (neg×pos=neg), not +8x.',3:'-2 × 4x = -8x, not -6x.'},steps:[{t:'Multiply 4x',b:'Neg × Pos = Neg',m:'-2 × 4x = -8x'},{t:'Multiply -3',b:'Neg × Neg = POS',m:'-2 × (-3) = +6'},{t:'Answer',b:'',m:'-8x + 6 ✓'}]},
+    {type:'mc',text:'Expand and combine like terms',math:'2(3x + 1) + 4x',ch:['6x + 2','10x + 2','6x + 4x + 2','14x'],ans:1,hints:['First expand 2(3x+1)','2(3x+1) = 6x + 2. Now add +4x.','6x + 2 + 4x → combine: 6x+4x=10x'],wf:{0:'Distributed right but forgot +4x. 6x+4x=10x.',2:'You must combine like terms! 6x+4x=10x.',3:'10x is right but forgot the +2.'},steps:[{t:'Expand',b:'',m:'2(3x+1) = 6x+2'},{t:'Full expression',b:'',m:'6x + 2 + 4x'},{t:'Combine x-terms',b:'6+4=10',m:'10x + 2 ✓'}]},
+  ]},
+  {id:'foil',name:'FOIL — multiplying binomials',icon:'✕',pr:'critical',tc:'var(--color-text-danger)',xp:15,cl:'You need FOIL to expand products before using the Product Rule.',qs:[
+    {type:'mc',text:'Multiply using FOIL: First, Outer, Inner, Last',math:'(x + 3)(x + 2)',ch:['x² + 6','x² + 5x + 6','x² + 5x + 5','x² + 6x + 6'],ans:1,hints:['F×F, O×O, I×I, L×L','F:x·x=x²  O:x·2=2x  I:3·x=3x  L:3·2=6','Combine O+I: 2x+3x=5x'],wf:{0:'Missed the middle! O+I = 2x+3x = 5x.',2:'Last = 3×2=6. Middle: 2x+3x=5x.',3:'Middle: 2x+3x=5x, not 6x.'},steps:[{t:'F',b:'',m:'x·x = x²'},{t:'O',b:'',m:'x·2 = 2x'},{t:'I',b:'',m:'3·x = 3x'},{t:'L',b:'',m:'3·2 = 6'},{t:'Combine O+I',b:'2x+3x=5x',m:'x²+5x+6 ✓'}]},
+    {type:'mc',text:'FOIL — watch the minus sign',math:'(x - 4)(x + 1)',ch:['x²-3x-4','x²+3x-4','x²-5x-4','x²-4'],ans:0,hints:['F:x² O:+x I:-4x L:-4','Middle = x+(-4x) = -3x','Answer: x²-3x-4'],wf:{1:'O+I = x+(-4x) = -3x, not +3x.',2:'Outer=+x, Inner=-4x → -3x, not -5x.',3:'Missed the middle terms!'},steps:[{t:'F',b:'',m:'x²'},{t:'O',b:'',m:'+x'},{t:'I',b:'',m:'-4x'},{t:'L',b:'',m:'-4'},{t:'O+I = -3x',b:'',m:'x²-3x-4 ✓'}]},
+    {type:'formula',text:'Which formula expands (x+5)²?',math:'(x + 5)²',ch:['x²+25  (square each term)','(x+5)(x+5) then use FOIL','2x+10  (multiply by 2)','x²+5'],ans:1,hints:['(x+5)² means (x+5) times itself','You CANNOT just square each part','Write as (x+5)(x+5) then FOIL'],wf:{0:'VERY common mistake! (x+5)² ≠ x²+25. Must FOIL.',2:'That would be for 2(x+5). This is squaring.',3:'The constant gets squared too.'},steps:[{t:'Rewrite',b:'',m:'(x+5)² = (x+5)(x+5)'},{t:'FOIL',b:'',m:'x²+5x+5x+25'},{t:'Combine',b:'5x+5x=10x',m:'x²+10x+25 ✓'}]},
+  ]},
+  {id:'exponents',name:'Laws of exponents',icon:'xⁿ',pr:'critical',tc:'var(--color-text-danger)',xp:15,cl:'The Power Rule d/dx[xⁿ]=nxⁿ⁻¹ requires exponent laws to be automatic.',qs:[
+    {type:'formula',text:'Which rule applies when multiplying same-base terms?',math:'x³ · x⁵',ch:['Power rule: (xᵃ)ᵇ = xᵃᵇ','Product rule: xᵃ·xᵇ = xᵃ⁺ᵇ','Quotient rule: xᵃ/xᵇ = xᵃ⁻ᵇ','No rule — just multiply'],ans:1,hints:['What operation is between the terms?','MULTIPLICATION of same base → ADD exponents','x³ · x⁵ = x³⁺⁵ = x⁸'],wf:{0:'Power rule is for (xᵃ)ᵇ, not multiplication.',2:'Quotient rule is for DIVISION.',3:'There IS a rule: product rule!'},steps:[{t:'Product rule',b:'',m:'xᵃ · xᵇ = xᵃ⁺ᵇ'},{t:'Add exponents',b:'3+5=8',m:'x⁸ ✓'}]},
+    {type:'mc',text:'Simplify using the quotient rule',math:'x⁷ / x²',ch:['x⁹','x¹⁴','x⁵','x³'],ans:2,hints:['Same base DIVIDED → subtract exponents','7 - 2 = ?','7 - 2 = 5'],wf:{0:'Division → SUBTRACT, not add.',1:'That\'s power×power. Division → subtract.',3:'7-2=5, not 3.'},steps:[{t:'Quotient rule',b:'',m:'xᵃ/xᵇ = xᵃ⁻ᵇ'},{t:'7-2=5',b:'',m:'x⁵ ✓'}]},
+    {type:'mc',text:'Simplify the negative exponent',math:'x⁻³',ch:['-x³','1/x³','-1/x³','1/x⁻³'],ans:1,hints:['Negative exponent = RECIPROCAL','x⁻ⁿ = 1/xⁿ','Move to denominator, exponent becomes positive'],wf:{0:'Negative exponent doesn\'t make x negative. It means 1/x³.',2:'The value is positive. Negative exponent means flip.',3:'Exponent in denominator becomes POSITIVE.'},steps:[{t:'Rule',b:'',m:'x⁻ⁿ = 1/xⁿ'},{t:'Apply',b:'',m:'x⁻³ = 1/x³ ✓'}]},
+    {type:'write',text:'Apply the product rule. Type your answer.',math:'x⁴ · x⁶ = ?',ans:'x10',altAns:['x¹⁰','10'],wh:'Type x10',hints:['Product rule: xᵃ·xᵇ = xᵃ⁺ᵇ','Add the exponents: 4+6=?','Answer: x10 (meaning x¹⁰)'],steps:[{t:'Product rule',b:'',m:'xᵃ·xᵇ = xᵃ⁺ᵇ'},{t:'4+6=10',b:'',m:'x¹⁰ ✓'}]},
+  ]},
+  {id:'factoring',name:'Factoring trinomials',icon:'ax²',pr:'important',tc:'var(--color-text-warning)',xp:20,cl:'Factoring is needed to evaluate limits — most 0/0 limit problems factor to cancel.',qs:[
+    {type:'formula',text:'To factor x²+7x+12, you need two numbers that…',math:'x² + 7x + 12',ch:['Add to 12 and multiply to 7','Multiply to 12 and add to 7','Multiply to 7 and add to 12','Both equal 12'],ans:1,hints:['Product = last term, sum = middle coefficient','Last term = 12, middle = 7','Pairs: (1,12),(2,6),(3,4) → which adds to 7?'],wf:{0:'Other way around: multiply to 12, add to 7.',2:'Product = LAST (12), sum = MIDDLE (7).',3:'Numbers multiply to 12, not equal 12.'},steps:[{t:'Find pairs',b:'multiply to 12',m:'1×12, 2×6, 3×4'},{t:'Which adds to 7?',b:'3+4=7 ✓',m:'(x+3)(x+4) ✓'}]},
+    {type:'mc',text:'Factor completely',math:'x² − 9',ch:['(x-3)²','(x+9)(x-1)','(x+3)(x-3)','(x-9)(x+1)'],ans:2,hints:['Two perfect squares with subtraction → difference of squares!','Formula: a²-b² = (a+b)(a-b)','x²=(x)², 9=(3)² → (x+3)(x-3)'],wf:{0:'(x-3)² = x²-6x+9 ≠ x²-9.',1:'Use a=x, b=3 in the formula.',3:'a=x, b=3 → (x+3)(x-3).'},steps:[{t:'Pattern',b:'',m:'a²-b² = (a+b)(a-b)'},{t:'a=x, b=3',b:'',m:'(x+3)(x-3) ✓'}]},
+    {type:'mc',text:'Factor the trinomial',math:'x² − 5x + 6',ch:['(x-2)(x-3)','(x+2)(x+3)','(x-1)(x-6)','(x-2)(x+3)'],ans:0,hints:['Product=+6, sum=-5','Both must be NEGATIVE','(-2)×(-3)=+6 and (-2)+(-3)=-5'],wf:{1:'2+3=+5 not -5. Both numbers must be negative.',2:'-1+(-6)=-7 ≠ -5.',3:'(-2)×(+3)=-6 ≠ +6.'},steps:[{t:'Need neg×neg=+6, sum=-5',b:'',m:'-2 × -3 = +6 ✓  and  -2+(-3)=-5 ✓'},{t:'Answer',b:'',m:'(x-2)(x-3) ✓'}]},
+  ]},
+  {id:'limits',name:'Evaluating limits',icon:'lim',pr:'calculus',tc:'var(--color-text-info)',xp:25,cl:'Limits ARE calculus. The derivative is DEFINED as a limit.',qs:[
+    {type:'mc',text:'Evaluate by direct substitution',math:'lim(x→3) of  x² + 2x − 1',ch:['8','14','12','7'],ans:1,hints:['Plug x=3 directly in','(3)² + 2(3) - 1 = ?','9 + 6 - 1 = 14'],wf:{0:'3²=9, 2×3=6 → 9+6-1=14.',2:'9+6=15, then 15-1=14.',3:'3²=9 not 3.'},steps:[{t:'Substitute x=3',b:'',m:'(3)²+2(3)-1'},{t:'Calculate',b:'',m:'9+6-1 = 14 ✓'}]},
+    {type:'formula',text:'Direct substitution gives 0/0. What next?',math:'lim(x→2) (x²−4)/(x−2)',ch:['Limit does not exist','Limit = 0','Factor and cancel, then substitute','Use a calculator'],ans:2,hints:['x=2 gives 0/0 — INDETERMINATE, not zero!','Factor numerator: x²-4 = ?','x²-4=(x+2)(x-2) → cancel, then substitute'],wf:{0:'0/0 is indeterminate, not DNE. Factor first.',1:'0/0 ≠ 0. Must factor.',3:'Algebra works: factor then cancel.'},steps:[{t:'0/0 = indeterminate',b:'',m:'(4-4)/(2-2) = 0/0'},{t:'Factor numerator',b:'',m:'x²-4 = (x+2)(x-2)'},{t:'Cancel (x-2)',b:'',m:'= (x+2)'},{t:'Substitute x=2',b:'',m:'2+2 = 4 ✓'}]},
+    {type:'mc',text:'Use the key trig limit to evaluate',math:'lim(x→0) sin(3x)/x',ch:['1','3','0','undefined'],ans:1,hints:['Key limit: lim(x→0) sin(x)/x = 1','Rewrite: sin(3x)/x = 3·[sin(3x)/(3x)]','As x→0, sin(3x)/(3x)→1 so answer = 3'],wf:{0:'sin(x)/x→1 but sin(3x)/x has a 3.',2:'Plugging x=0 gives 0/0. Use the sine limit.',3:'The limit exists. Use sin(u)/u→1.'},steps:[{t:'Key limit',b:'',m:'lim sin(x)/x = 1 as x→0'},{t:'Rewrite',b:'multiply by 3/3',m:'3·[sin(3x)/(3x)]'},{t:'Apply',b:'',m:'3 × 1 = 3 ✓'}]},
+  ]},
+  {id:'derivrules',name:'Derivative rules',icon:'d/dx',pr:'calculus',tc:'var(--color-text-success)',xp:30,cl:'These ARE Calculus 1. Master Power, Product, Quotient and Chain rules.',qs:[
+    {type:'formula',text:'Identify the correct rule to differentiate this',math:'d/dx [x⁵]',ch:['Chain rule: outside×inside','Power rule: bring exponent down, reduce by 1','Product rule: f\'g + fg\'','Quotient rule: (f\'g−fg\')/g²'],ans:1,hints:['xⁿ alone → Power rule','Power rule: d/dx[xⁿ] = nxⁿ⁻¹','Bring 5 down, reduce: 5x⁴'],wf:{0:'Chain rule is for composite functions like sin(x²).',2:'Product rule is for two functions multiplied.',3:'Quotient rule is for f(x)/g(x).'},steps:[{t:'Power rule',b:'',m:'d/dx[xⁿ] = nxⁿ⁻¹'},{t:'n=5',b:'',m:'5x⁴ ✓'}]},
+    {type:'mc',text:'Apply the power rule',math:'d/dx [3x⁴]',ch:['3x³','12x³','4x³','12x⁴'],ans:1,hints:['Constant 3 stays. Apply power rule to x⁴.','d/dx[x⁴] = 4x³. Now multiply by 3.','3 × 4x³ = 12x³'],wf:{0:'Reduced exponent but forgot to bring it down AND multiply by 3.',2:'Applied power rule but forgot constant 3. 3×4=12.',3:'Exponent must reduce: 4-1=3.'},steps:[{t:'Constant stays',b:'',m:'3·d/dx[x⁴]'},{t:'Power rule on x⁴',b:'',m:'= 4x³'},{t:'Multiply',b:'3×4=12',m:'12x³ ✓'}]},
+    {type:'formula',text:'Which rule differentiates a product of two functions?',math:'d/dx [f(x) · g(x)]',ch:["f'(x) · g'(x)","f'g + fg'","f'g − fg'","(f'g−fg')/g²"],ans:1,hints:['Cannot just multiply derivatives!','Product rule: "first d-second PLUS second d-first"',"d/dx[fg] = f'g + fg'"],wf:{0:"Cannot multiply derivatives! d/dx[fg] ≠ f'·g'.",2:"That's part of the quotient rule numerator.",3:'That\'s the quotient rule (for f/g).'},steps:[{t:'Product rule',b:'"first d-second + second d-first"',m:"f'g + fg' ✓"}]},
+    {type:'formula',text:'Which formula is the Quotient Rule?',math:'d/dx [f(x) / g(x)]',ch:["f'(x) / g'(x)","(f'g − fg') / g²","(f'g + fg') / g²","g·f' − f·g'"],ans:1,hints:['Cannot just divide derivatives!','Memory: "lo d-hi minus hi d-lo over lo squared"',"Denominator is g SQUARED"],wf:{0:"Cannot divide derivatives!",2:"It's MINUS in numerator (not plus).",3:"Missing the /g² denominator."},steps:[{t:'Quotient rule',b:'"lo d-hi minus hi d-lo, over lo-squared"',m:"(f'g − fg') / g² ✓"}]},
+    {type:'formula',text:'What is the Chain Rule for?',math:'d/dx [f(g(x))]',ch:['For sums of functions','Composite functions: outside\' × inside\'derivative',"For products: f'g + fg'",'For quotients'],ans:1,hints:['Chain rule is for COMPOSITE functions (function inside a function)','Like sin(x²), (3x+1)⁵, e^(sin x)',"d/dx[f(g(x))] = f'(g(x))·g'(x)"],wf:{0:'Sum rule adds derivatives. Chain rule is for nested functions.',2:'Product rule is for f·g. Chain rule is for f(g(x)).',3:'Quotient rule is for f/g.'},steps:[{t:'Chain rule',b:'derivative of outside × derivative of inside',m:"f'(g(x)) · g'(x) ✓"}]},
+  ]},
+  {id:'trig',name:'Trig derivatives',icon:'sin',pr:'calculus',tc:'var(--color-text-info)',xp:25,cl:'Trig derivatives appear in Related Rates, Optimization, and Integration.',qs:[
+    {type:'formula',text:'What is the derivative of sin(x)?',math:'d/dx [sin(x)] = ?',ch:['cos(x)','-cos(x)','-sin(x)','sec²(x)'],ans:0,hints:['sin → cos (positive!)','d/dx[sin x] = cos x'],wf:{1:'-cos(x) is the integral of sin. Derivative is +cos.',2:'-sin(x) is derivative of cos.',3:'sec²x is derivative of tan.'},steps:[{t:'Trig derivative',b:'',m:'d/dx[sin x] = cos x ✓'}]},
+    {type:'formula',text:'What is the derivative of cos(x)?',math:'d/dx [cos(x)] = ?',ch:['sin(x)','-sin(x)','sec²(x)','cos(x)'],ans:1,hints:['cos → -sin  (NEGATIVE!)','-sin is negative — easy to forget','d/dx[cos x] = -sin x'],wf:{0:'Missing the negative! d/dx[cos x] = -sin x.',2:'sec²x is derivative of tan.',3:'cos(x) is the original function.'},steps:[{t:'Trig derivative',b:'Note the NEGATIVE',m:'d/dx[cos x] = -sin x ✓'}]},
+    {type:'formula',text:'Derivative of tan(x)?',math:'d/dx [tan(x)] = ?',ch:['1/sin(x)','-csc²(x)','sec²(x)','cot(x)'],ans:2,hints:['tan = sin/cos → could use quotient rule','OR memorize: d/dx[tan x] = sec²x','sec²x = 1/cos²x'],wf:{0:'1/sin = csc.',1:'-csc²x is derivative of cot.',3:'cot is not the derivative.'},steps:[{t:'Trig derivative',b:'',m:'d/dx[tan x] = sec²x ✓'}]},
+  ]},
+  {id:'explog',name:'Exp & log derivatives',icon:'eˣ',pr:'calculus',tc:'var(--color-text-success)',xp:25,cl:'Exponential models are everywhere in civil engineering.',qs:[
+    {type:'formula',text:'The unique property of eˣ is:',math:'d/dx [eˣ] = ?',ch:['x·eˣ⁻¹','eˣ','e','x'],ans:1,hints:['eˣ is the ONLY function that is its own derivative','This is what makes e special','d/dx[eˣ] = eˣ (unchanged!)'],wf:{0:'That\'s power rule. eˣ is exponential, not xⁿ.',2:'The full eˣ, not just e.',3:'The derivative is eˣ, not x.'},steps:[{t:'Special property of e',b:'eˣ is its own derivative!',m:'d/dx[eˣ] = eˣ ✓'}]},
+    {type:'formula',text:'What is the derivative of ln(x)?',math:'d/dx [ln(x)] = ?',ch:['ln(x)','eˣ','1/x','x·ln(x)'],ans:2,hints:['ln is the natural log','d/dx[ln x] = 1/x','Slope of ln(x) at any point x = 1/x'],wf:{0:'ln(x) is the function, not its derivative.',1:'eˣ and ln(x) are inverses, not each other\'s derivatives.',3:'x·ln(x) is not the derivative.'},steps:[{t:'Log derivative',b:'',m:'d/dx[ln x] = 1/x ✓'}]},
+    {type:'mc',text:'Differentiate using the Chain Rule',math:'d/dx [e^(3x)]',ch:['e^(3x)','3e^(3x)','3x·e^(3x)','e³'],ans:1,hints:['Composite: outer = eᵘ, inner = 3x','d/dx[eᵘ]=eᵘ, d/dx[3x]=3','Chain rule: eˣ×3 = 3e^(3x)'],wf:{0:'Forgot to multiply by derivative of inner (which is 3).',2:'3x doesn\'t stay multiplied like that.',3:'You lost the x in the exponent.'},steps:[{t:'Outer: eᵘ, inner: 3x',b:'',m:"d/dx[eᵘ]=eᵘ, g'=3"},{t:'Chain rule',b:'',m:'3e^(3x) ✓'}]},
+  ]},
+];
+
+const AI_HINTS={
+  dist:["The distributive property means you multiply the outside number by EACH term inside. Think of it as delivering the factor to every term at the party!","When you see a number right next to parentheses like 3(x+5), the 3 needs to multiply EVERYTHING inside — both x AND 5.","Watch negative signs carefully! When distributing a negative, negative × negative = positive. That's where most mistakes happen."],
+  foil:["FOIL stands for First, Outer, Inner, Last. Write out all 4 products separately before combining — don't skip steps!","The most common FOIL mistake is forgetting the middle two terms. When you see (x+3)(x+2), there are actually 4 multiplications to do.","With (x+5)², you CANNOT just square each part to get x²+25. You must write (x+5)(x+5) and FOIL — this is one of the most common algebra errors in Calculus!"],
+  exponents:["The three key rules: MULTIPLY same base → ADD exponents. DIVIDE same base → SUBTRACT exponents. POWER of a power → MULTIPLY exponents.","A negative exponent means 'put it in the denominator'. x⁻³ = 1/x³. It does NOT mean the answer is negative!","These exponent rules are the foundation of the Power Rule in Calculus: d/dx[xⁿ] = nxⁿ⁻¹. You're literally using these laws every time you differentiate."],
+  factoring:["To factor a trinomial x²+bx+c, find two numbers that MULTIPLY to c and ADD to b. Write out the factor pairs of c and test which pair sums to b.","Difference of Squares is a pattern to memorize: a²-b² = (a+b)(a-b). Both terms must be perfect squares and they must be subtracted.","Factoring is your superpower for limits! When you get 0/0, factor the numerator and denominator to find something to cancel."],
+  limits:["For limits, always try direct substitution first — just plug in the x value. If you get a real number, that's your limit!","When substitution gives 0/0 (indeterminate form), factor the numerator and denominator, then cancel the common factor before substituting.","The key trig limit lim(x→0) sin(x)/x = 1 is one of the most important facts in calculus. The derivative of sin(x) depends on this!"],
+  derivrules:["Power Rule memory trick: 'bring the exponent down, then reduce by 1'. So x⁵ → 5x⁴. The exponent becomes the coefficient!","Product Rule: 'first times derivative of second, PLUS second times derivative of first'. Never multiply the derivatives directly!","Chain Rule is for composite functions — a function inside a function. Find the outside function, differentiate it, then multiply by the derivative of the inside."],
+  trig:["Trig derivatives to memorize: sin→cos (positive!), cos→-sin (negative!), tan→sec². The negatives on cos and the sec² on tan are the parts students forget.","A memory pattern: sin and cos 'cycle': sin→cos→-sin→-cos→sin. The derivative of sin is one step forward in the cycle.","These trig derivatives come up constantly in physics and engineering. They're worth memorizing cold."],
+  explog:["The most beautiful fact in calculus: eˣ is its own derivative! d/dx[eˣ] = eˣ. Nothing changes.","The derivative of ln(x) is simply 1/x. This seems surprising but follows from the definition.","When you have e^(something), use Chain Rule: d/dx[eᵘ] = eᵘ × (derivative of u). So d/dx[e^(3x)] = e^(3x) × 3 = 3e^(3x)."],
+};
+
+let S={xp:0,level:1,streak:0,progress:{}};
+let cur=null,qIdx=0,answered=false,hintsUsed=[],sesOk=0,sesXP=0,refTab=0,aiUsed=false;
+
+function load(){try{const s=localStorage.getItem('cq2');if(s)S={...S,...JSON.parse(s)};}catch(e){}}
+function save(){try{localStorage.setItem('cq2',JSON.stringify(S));}catch(e){}}
+function showS(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){renderDash();showS('dashboard');}
+
+function renderDash(){
+  const xpPerLv=100,lv=Math.floor(S.xp/xpPerLv)+1,xpIn=S.xp%xpPerLv,pct=Math.round(xpIn/xpPerLv*100);
+  S.level=lv;
+  ['dXP','dStr','dLv'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(id==='dXP')el.textContent=S.xp;
+    else if(id==='dStr')el.textContent=S.streak;
+    else el.textContent=lv;
+  });
+  document.getElementById('dLv2').textContent=lv;
+  document.getElementById('dXPtxt').textContent=`${xpIn} / ${xpPerLv} xp`;
+  document.getElementById('xpF').style.width=pct+'%';
+  ['tCrit','tImp','tCalc'].forEach(id=>document.getElementById(id).innerHTML='');
+  TOPICS.forEach(t=>{
+    const prog=S.progress[t.id]||{done:0},total=t.qs.length,pct2=total?Math.round(prog.done/total*100):0,done=prog.done>=total;
+    const el=document.createElement('div');
+    el.className='trow';
+    el.style.setProperty('--tc',t.tc);
+    el.style.borderLeftColor=t.tc;
+    el.onclick=()=>startTopic(t.id);
+    el.innerHTML=`<div class="ticon">${t.icon}</div><div class="tinfo"><div class="tname">${t.name}</div><div class="tmeta"><span class="badge b-${t.pr==='critical'?'crit':t.pr==='important'?'imp':'calc'}">${t.pr}</span><span style="color:var(--color-text-tertiary)">${prog.done||0}/${total}</span></div></div><div class="tright">${done?`<div style="color:var(--color-text-success);font-size:16px">✓</div>`:`<div class="tprog">${pct2}%</div><div class="tbar"><div class="tfill" style="width:${pct2}%;background:${t.tc}"></div></div>`}</div>`;
+    const cid=t.pr==='critical'?'tCrit':t.pr==='important'?'tImp':'tCalc';
+    document.getElementById(cid).appendChild(el);
+  });
+}
+
+function startTopic(id){
+  cur=TOPICS.find(t=>t.id===id);qIdx=0;sesOk=0;sesXP=0;
+  document.getElementById('gTit').textContent=cur.name;
+  showS('gamescreen');loadQ();
+}
+
+function loadQ(){
+  const q=cur.qs[qIdx];answered=false;hintsUsed=[];aiUsed=false;
+  document.getElementById('gPF').style.width=(qIdx/cur.qs.length*100)+'%';
+  document.getElementById('gQN').textContent=qIdx+1;
+  document.getElementById('gQT').textContent=cur.qs.length;
+  document.getElementById('gXP').textContent=cur.xp;
+  document.getElementById('gCon').innerHTML=`<strong>Calculus connection</strong>${cur.cl}`;
+  document.getElementById('gQTxt').textContent=q.text;
+  const fa=document.getElementById('fmlaArea');
+  fa.innerHTML=q.math?`<div class="card" style="margin-bottom:0"><div class="card-hdr">expression</div><div class="fmla">${q.math}</div></div>`:'';
+  const aa=document.getElementById('ansArea');
+  if(q.type==='write'){
+    aa.innerHTML=`<textarea class="warea" id="wIn" rows="2" placeholder="${q.wh||'Type your answer…'}"></textarea><button class="checkbtn" onclick="checkW()">Check answer</button>`;
+  } else {
+    const labs=['A','B','C','D'];
+    aa.innerHTML='<div class="choices">'+q.ch.map((c,i)=>`<button class="choice" onclick="pick(${i})" id="ch${i}"><span class="cl">${labs[i]}</span><span class="ct">${c}</span></button>`).join('')+'</div>';
+  }
+  ['fb','stCard'].forEach(id=>{const el=document.getElementById(id);el.className=el.className.replace(/\s*(show|ok|no)/g,'').trim();});
+  document.getElementById('nxtBtn').className='nxtbtn';
+  document.getElementById('aiBtn').disabled=false;
+  document.getElementById('aiResp').style.display='none';
+  buildHints(q);
+  document.getElementById('gScroll').scrollTop=0;
+}
+
+function buildHints(q){
+  const body=document.getElementById('hBody');body.innerHTML='';
+  q.hints.forEach((h,i)=>{
+    const row=document.createElement('div');
+    row.className='hrow'+(i>0?' hdis':'');
+    row.id=`hr${i}`;
+    row.innerHTML=`<span class="hn">${i+1}</span><span>${i===0?'Tap for hint':'Locked'}</span>`;
+    row.onclick=()=>{if(!row.classList.contains('hdis'))revealH(i,h,q);};
+    body.appendChild(row);
+  });
+}
+
+function revealH(i,text,q){
+  if(hintsUsed.includes(i))return;
+  hintsUsed.push(i);
+  S.xp=Math.max(0,S.xp-5);
+  document.getElementById('dXP').textContent=S.xp;
+  const row=document.getElementById(`hr${i}`);
+  row.className='hrow hused';
+  row.innerHTML=`<span class="hn">${i+1}</span><span>${text}</span>`;
+  row.onclick=null;
+  const nx=document.getElementById(`hr${i+1}`);
+  if(nx){nx.classList.remove('hdis');nx.querySelector('span:last-child').textContent=`Tap for hint ${i+2}`;nx.onclick=()=>{if(!nx.classList.contains('hdis'))revealH(i+1,q.hints[i+1],q);};}
+}
+
+function pick(i){
+  if(answered)return;answered=true;
+  const q=cur.qs[qIdx];
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  if(i===q.ans){document.getElementById(`ch${i}`).classList.add('correct');showFB(true,'Correct!','Well done.');earn(q);sesOk++;}
+  else{document.getElementById(`ch${i}`).classList.add('wrong');document.getElementById(`ch${q.ans}`).classList.add('correct');const msg=(q.wf&&q.wf[i])||'Review the steps below.';showFB(false,'Not quite',msg);S.streak=0;document.getElementById('dStr').textContent=0;showSteps(q);}
+  save();document.getElementById('nxtBtn').className='nxtbtn show';
+}
+
+function checkW(){
+  if(answered)return;answered=true;
+  const q=cur.qs[qIdx];
+  const inp=document.getElementById('wIn').value.trim().toLowerCase().replace(/\s/g,'');
+  const correct=q.ans.toLowerCase();
+  const alts=(q.altAns||[]).map(a=>a.toLowerCase());
+  const ok=inp===correct||alts.includes(inp)||alts.some(a=>inp.includes(a));
+  document.getElementById('wIn').disabled=true;
+  document.querySelector('.checkbtn').disabled=true;
+  if(ok){document.getElementById('wIn').style.borderColor='var(--color-text-success)';showFB(true,'Correct!','The answer is '+q.ans);earn(q);sesOk++;}
+  else{document.getElementById('wIn').style.borderColor='var(--color-text-danger)';showFB(false,'Not quite','Correct answer: '+q.ans);S.streak=0;document.getElementById('dStr').textContent=0;showSteps(q);}
+  save();document.getElementById('nxtBtn').className='nxtbtn show';
+}
+
+function earn(q){
+  const xp=Math.max(5,cur.xp-hintsUsed.length*5);
+  S.xp+=xp;S.streak++;sesXP+=xp;S.level=Math.floor(S.xp/100)+1;
+  document.getElementById('dXP').textContent=S.xp;document.getElementById('dStr').textContent=S.streak;document.getElementById('dLv').textContent=S.level;
+  if(S.streak%5===0){S.xp+=50;sesXP+=50;showFB(true,'Streak bonus!',S.streak+' in a row! +50 bonus XP!');}
+}
+
+function showFB(ok,title,body){
+  const el=document.getElementById('fb');
+  el.className=`fb show ${ok?'ok':'no'}`;
+  document.getElementById('fbT').textContent=title;
+  document.getElementById('fbB').textContent=body;
+}
+
+function showSteps(q){
+  const card=document.getElementById('stCard'),body=document.getElementById('stBody');
+  body.innerHTML='';
+  (q.steps||[]).forEach((s,i)=>{
+    const d=document.createElement('div');d.className='step';
+    d.innerHTML=`<div class="sn">${i+1}</div><div class="sc"><strong>${s.t}</strong>${s.b?`<div>${s.b}</div>`:''}${s.m?`<div class="sm">${s.m}</div>`:''}</div>`;
+    body.appendChild(d);
+  });
+  card.className='stcard show';
+}
+
+function nextQ(){
+  if(!S.progress[cur.id])S.progress[cur.id]={done:0};
+  if(qIdx+1>S.progress[cur.id].done)S.progress[cur.id].done=qIdx+1;
+  save();qIdx++;
+  if(qIdx>=cur.qs.length)showComp();
+  else loadQ();
+}
+
+function showComp(){
+  const total=cur.qs.length,acc=total?Math.round(sesOk/total*100):0;
+  document.getElementById('compE').textContent=acc>=80?'🏆':acc>=50?'👍':'💪';
+  document.getElementById('compTit').textContent=cur.name+' — done!';
+  document.getElementById('compSub').textContent="You're building real Calculus foundations. Keep going!";
+  document.getElementById('cs1').textContent=`${sesOk}/${total}`;
+  document.getElementById('cs2').textContent=`+${sesXP}`;
+  document.getElementById('cs3').textContent=`${acc}%`;
+  showS('completion');confetti();
+}
+
+function askAI(){
+  if(aiUsed)return;
+  const q=cur.qs[qIdx];
+  const btn=document.getElementById('aiBtn');
+  const resp=document.getElementById('aiResp');
+  const hints=AI_HINTS[cur.id]||[];
+  const hint=hints[Math.min(qIdx,hints.length-1)]||hints[0]||'Think carefully about what operation is happening and which formula applies!';
+  btn.disabled=true;aiUsed=true;
+  resp.style.display='block';
+  resp.innerHTML='<span style="color:var(--color-text-tertiary);font-size:12px">Thinking…</span>';
+  setTimeout(()=>{resp.innerHTML=`<div style="font-size:10px;font-weight:500;color:var(--color-text-success);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;font-family:var(--font-mono)">AI HINT</div>${hint}`;},600);
+}
+
+function switchRef(i){
+  refTab=i;
+  document.querySelectorAll('.reftab').forEach((t,j)=>t.className='reftab'+(j===i?' active':''));
+  renderRef();
+}
+
+function renderRef(){
+  const data=FORMULAS[refTab],body=document.getElementById('refBody');
+  body.innerHTML='';
+  data.forEach(section=>{
+    const sec=document.createElement('div');sec.className='rsec';
+    sec.innerHTML=`<div class="rsec-t">${section.section}</div>`;
+    section.items.forEach(item=>{
+      const blk=document.createElement('div');blk.className='fblk';
+      blk.innerHTML=`<div class="fbn">${item.name}</div><div class="fbf">${item.f.replace(/\n/g,'<br>')}</div>${item.note?`<div class="fbnote">${item.note}</div>`:''}`;
+      sec.appendChild(blk);
+    });
+    body.appendChild(sec);
+  });
+}
+
+function confetti(){
+  const colors=['#58a6ff','#3fb950','#f0883e','#e3b341','#bc8cff'];
+  for(let i=0;i<25;i++){
+    const p=document.createElement('div');
+    const sz=5+Math.random()*6;
+    p.style.cssText=`position:fixed;pointer-events:none;z-index:999;border-radius:2px;width:${sz}px;height:${sz*1.5}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}vw;top:0;animation:none;opacity:1;transition:transform ${1.5+Math.random()}s ease,opacity ${1.5+Math.random()}s ease;`;
+    document.body.appendChild(p);
+    setTimeout(()=>{p.style.transform=`translateY(${window.innerHeight}px) rotate(${Math.random()*720}deg)`;p.style.opacity='0';},50);
+    setTimeout(()=>p.remove(),3000);
+  }
+}
+
+window.onload=()=>{load();renderDash();renderRef();};
+</script>
